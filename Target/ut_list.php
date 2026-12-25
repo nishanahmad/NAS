@@ -238,6 +238,7 @@ function rerender()
 			<thead>
 				<tr class="table-success">
 					<th style="text-align:left;">AR</th>
+					<th>AR Id</th>
 					<th>Mobile</th>
 					<th>Whatsapp</th>
 					<th style="text-align:left;width:20%">Shop</th>
@@ -280,6 +281,7 @@ function rerender()
 					$totalPaymentPoints = $totalPaymentPoints + $mainArray[$arId]['payment_points'];							?>
 					<tr align="center">
 						<td style="text-align:left;"><?php echo $arMap[$arId]['name'];?></b></td>
+						<td><?php echo $arId;?></td>
 						<td><?php echo $arMap[$arId]['mobile'];?></b></td>
 						<td><?php echo $arMap[$arId]['whatsapp'];?></b></td>
 						<td style="text-align:left;"><?php echo $arMap[$arId]['shop'];?></b></td>
