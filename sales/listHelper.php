@@ -261,21 +261,44 @@ function getCDMap($range)
 		$cdMap[$discount['product']][$discount['client']][$discount['date']] = $discount['discount'];
 	}
 
+	// List every day once, instead of recalculating dates for each product and client
+	$firstDate = null;
+	foreach($cdMap as $array1)
+	{
+		foreach($array1 as $array2)
+		{
+			$first = get_array_key_first($array2);
+			if($firstDate === null || $first < $firstDate)
+				$firstDate = $first;
+		}
+	}
+
+	$days = array();
+	$today = date('Y-m-d');
+	if($firstDate !== null)
+	{
+		for($time = strtotime($firstDate); date('Y-m-d',$time) <= $today; $time = strtotime('+1 day',$time))
+			$days[] = date('Y-m-d',$time);
+	}
+	$dayIndex = array_flip($days);
+	$dayCount = count($days);
+
 	foreach($cdMap as $product => $array1)
 	{
 		foreach($array1 as $client => $array2)
 		{
-			$current = date('Y-m-d', strtotime(get_array_key_first($array2)));
-			$today = date('Y-m-d');
+			$first = get_array_key_first($array2);
+			if(!isset($dayIndex[$first]))		// first discount is in the future
+				continue;
 
-			while($current < $today)
+			$value = $array2[$first];
+			for($i = $dayIndex[$first] + 1; $i < $dayCount; $i++)
 			{
-				$next = date('Y-m-d', strtotime($current. ' + 1 days'));
-				if(!array_key_exists($next,$array2))
-				{
-					$cdMap[$product][$client][$next] = $cdMap[$product][$client][$current];
-				}
-				$current = date('Y-m-d', strtotime($current. ' + 1 days'));
+				$day = $days[$i];
+				if(array_key_exists($day,$array2))
+					$value = $array2[$day];
+				else
+					$cdMap[$product][$client][$day] = $value;
 			}
 		}
 	}
@@ -316,4 +339,45 @@ function get_array_key_last($array)
 	}
 	
 	return array_keys($array)[count($array)-1];
+}
+
+/*
+	Single-date versions of getRateMap / getWDMap / getCDMap.
+	Use these on pages that show one day. They reuse the page's $con and return only
+	what applies on $date (Y-m-d).
+*/
+
+// [product] => rate in force on $date (latest rate on or before it)
+function getRatesForDate($con,$date)
+{
+	$rateMap = array();
+	$rates = mysqli_query($con,"SELECT product,rate FROM rate WHERE date <= '$date' ORDER BY date") or die(mysqli_error($con));
+	foreach($rates as $rate)
+		$rateMap[$rate['product']] = $rate['rate'];		// later dates overwrite earlier ones
+
+	return $rateMap;
+}
+
+// [product] => wagon discount dated exactly $date
+function getWDForDate($con,$date)
+{
+	$wdMap = array();
+	$discounts = mysqli_query($con,"SELECT product,discount FROM discounts WHERE type = 'Wagon Discount' AND date = '$date'") or die(mysqli_error($con));
+	foreach($discounts as $discount)
+		$wdMap[$discount['product']] = $discount['discount'];
+
+	return $wdMap;
+}
+
+// [product][client] => cash discount in force on $date (latest on or before it).
+// Like getCDMap, discounts are not carried forward past today.
+function getCDForDate($con,$date)
+{
+	$cdMap = array();
+	$operator = $date > date('Y-m-d') ? '=' : '<=';
+	$discounts = mysqli_query($con,"SELECT product,client,discount FROM discounts WHERE type = 'Cash Discount' AND date $operator '$date' ORDER BY date") or die(mysqli_error($con));
+	foreach($discounts as $discount)
+		$cdMap[$discount['product']][$discount['client']] = $discount['discount'];
+
+	return $cdMap;
 }
