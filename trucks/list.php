@@ -5,7 +5,6 @@ if(isset($_SESSION["user_name"]))
 {
 	require '../connect.php';
 	require '../navbar.php';
-	require 'newModal.php';
 	
 
 	$trucks = mysqli_query($con,"SELECT * FROM truck_details ORDER BY driver") or die(mysqli_error($con));					
@@ -42,7 +41,7 @@ if(isset($_SESSION["user_name"]))
 				</div>
 			</div>		
 			<span class="navbar-brand" style="font-size:25px;margin-right:50%"><i class="fa fa-truck"></i> Trucks</span>
-			<!--a href="#" class="btn btn-sm" role="button" style="background-color:#54698D;color:white;float:right;margin-right:40px;" data-toggle="modal" data-target="#newModal"><i class="fa fa-truck"></i> New Truck</a-->
+			<a href="#" class="btn btn-sm" role="button" style="background-color:#54698D;color:white;float:right;margin-right:40px;" data-toggle="modal" data-target="#newModal"><i class="fa fa-truck"></i> New Truck</a>
 		</nav>
 		<div style="width:100%;" class="mainbody">	
    			<div id="snackbar"><i class="fas fa-dolly"></i>&nbsp;&nbsp;New truck details inserted successfully !!!</div>		
@@ -85,6 +84,7 @@ if(isset($_SESSION["user_name"]))
 			</div>
 			<br/><br/><br/>	  
 		</div>
+		<?php require 'newModal.php'; ?>
 		<script src="list.js"></script>
 	</body>
 </html>																																						<?php

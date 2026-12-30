@@ -3,6 +3,7 @@ $(function(){
 	$('#saveNew').click(function(){
 		if(document.getElementById('number').value && document.getElementById('driver').value && document.getElementById('phone').value)
 		{
+			console.log('IN');
 			var number = document.getElementById('number').value;
 			var driver = document.getElementById('driver').value;
 			var phone = document.getElementById('phone').value;
@@ -10,7 +11,14 @@ $(function(){
 			$.ajax({
 				url: 'insertAjax.php',
 				type: 'post',
-				data: {number: number, driver: driver, phone: phone},
+				data: {
+					number: number,
+					driver: driver,
+					phone: phone,
+					license_no: $('#license_no').val(),
+					vehicle_type: $('#vehicle_type').val(),
+					vehicle_area: $('#vehicle_area').val()
+				},
 				success: function(response){
 					if(response.status == 'success'){
 						window.location.href = 'list.php?success';
@@ -51,5 +59,6 @@ $(function(){
 		$("#number").val('');
 		$("#driver").val('');
 		$("#phone").val('');
+		$("#license_no, #vehicle_type, #vehicle_area").val('');
 	});	
 });		

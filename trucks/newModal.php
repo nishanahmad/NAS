@@ -5,7 +5,6 @@ error_reporting(E_ALL);
 require '../connect.php';
 if(isset($_SESSION["user_name"]))
 {																																															?>
-	<script src="https://code.jquery.com/jquery-3.5.1.min.js" integrity="sha256-9/aliU8dGd2tb6OSsuzixeV4y/faTqgFtohetphbbj0=" crossorigin="anonymous"></script>
 	<div class="modal fade" id="newModal" style="margin-top:100px;">
 	  <div class="modal-dialog modal-md">
 		<div class="modal-content">
@@ -43,13 +42,23 @@ if(isset($_SESSION["user_name"]))
 				<div class="col col-md-10 offset-1">
 					<div class="input-group mb-3">
 						<span class="input-group-text col-md-4"><i class="fa fa-square"></i>&nbsp;Vehicle Type</span>
-						<input type="text" name="vehicle_type" id="vehicle_type" class="form-control" autocomplete="off">
+						<select id="vehicle_type" class="form-control">
+							<option value="">Select</option>
+							<?php foreach($typeMap as $id => $type) { ?>
+								<option value="<?php echo $id;?>"><?php echo htmlspecialchars($type);?></option>
+							<?php } ?>
+						</select>
 					</div>
 				</div>
 				<div class="col col-md-10 offset-1">
 					<div class="input-group mb-3">
 						<span class="input-group-text col-md-4"><i class="fa fa-map"></i>&nbsp;Vehicle Area</span>
-						<input type="text" name="vehicle_area" id="vehicle_area" class="form-control" autocomplete="off">
+						<select id="vehicle_area" class="form-control">
+							<option value="">Select</option>
+							<?php foreach($areaMap as $id => $area) { ?>
+								<option value="<?php echo $id;?>"><?php echo htmlspecialchars($area);?></option>
+							<?php } ?>
+						</select>
 					</div>
 				</div>
 				<br/><br/>
@@ -66,7 +75,7 @@ if(isset($_SESSION["user_name"]))
 		</div>
 	  </div>
 	</div>
-	<script src="newTruckModal.js"></script><?php
+	<script src="newModal.js"></script><?php
 }
 else
 	header( "Location: ../index.php" );
